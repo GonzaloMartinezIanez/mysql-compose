@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.0  # Usar la imagen de Internet
+    container_name: mysql_modulo8 # Nombre del contenedor
+    restart: unless-stopped # Política de reinicio
+    ports:
+      - "3366:3306" # Puerto externo (máquina): puerto interno (contenedor)
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD} # Obtiene la contraseña del .env
+      MYSQL_DATABASE: compose-db # Nombre de la base de datos
+    volumes:
+      - ./mysql-data:/var/lib/mysql # Carpeta donde se alamcena la información de MySQL : ubicación donde se monta la carpeta en el contenedor
+    healthcheck: # Se intenta hacer un ping para comprobar que funciona
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"] # Prueba de conexión a la base de datos
+      interval: 5s # Un ping cada 5 segundos si no se alcanza
+      timeout: 5s # Se dan 5 segundos de margen
+      retries: 10 # Se intentan 10 pings antes de considerar que no funciona
+    
